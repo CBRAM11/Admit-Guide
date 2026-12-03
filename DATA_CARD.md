@@ -55,6 +55,37 @@ dataset more accurate.
 - Many schools no longer require the GRE. The `typical_gre` column is a typical score among
   applicants who submit one.
 
+## Simulated applications
+
+`uv run python -m admit_guide.simulate --applicants 20000 --seed 42` writes
+`data/simulated/applications.csv.gz` (one row per application, not committed) and
+`data/simulated/summary.json` (committed). Same seed, same data.
+
+How it works (all in `src/admit_guide/simulate.py`):
+
+1. **Applicants.** A hidden ability score drives correlated GRE, GPA, TOEFL (international
+   applicants only, 50%), publications, research months, statement and letter strength (1-5) and
+   undergraduate tier (1-5). Work experience is independent. Each applicant picks one of 14
+   popular graduate fields.
+2. **School choice.** Each applicant applies to 4-12 schools that award a graduate degree in
+   their field (from the field-of-study data), mostly near their own level and slightly above it.
+3. **Decision.** Log-odds = school intercept + weighted gaps to the school's typical GRE and GPA
+   floor + a TOEFL shortfall penalty + research, experience, statement, letters, undergraduate
+   tier + **hidden noise** (sd 0.9) for everything an application form never shows.
+4. **Calibration.** Each school's intercept is solved so its mean admit probability equals its
+   target: Scorecard admission rate x 0.8, clipped to 3%-75%.
+5. **Outcome.** `admitted` is a Bernoulli draw from `true_admit_prob`. Both are saved, so a model
+   can be scored against the best achievable predictions.
+
+Default run (20,000 applicants): 159,718 applications across all 270 schools, overall admit
+rate 46.5%. The true probabilities reach ROC-AUC 0.928 against the outcomes, which is the
+ceiling for any model. A plain logistic regression on hand-built gap features reaches 0.877 on
+held-out schools.
+
+What this means: the model learns the simulator's rules, not real admissions. The rules are
+plausible and documented, and the weights live in `SimulationConfig` so they can be changed and
+the whole pipeline rerun.
+
 ## Intended use
 
 Training and demonstrating the Admit-Guide model with simulated applicants (see the applicant

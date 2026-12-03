@@ -22,3 +22,4 @@ mlruns/
 .vscode/
 .idea/
 data/raw/scorecard/
+data/simulated/applications.csv.gz

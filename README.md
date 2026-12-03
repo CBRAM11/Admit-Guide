@@ -54,6 +54,13 @@ programs, built from the U.S. Department of Education's College Scorecard. Rebui
 uv run python -m admit_guide.data.build --download
 ```
 
+Training data comes from a seeded applicant simulator calibrated to each school's admission
+rate (159,718 applications from 20,000 applicants by default):
+
+```bash
+uv run python -m admit_guide.simulate --applicants 20000 --seed 42
+```
+
 Graduate test requirements are estimated from selectivity unless checked against a program's
 own page. See the [data card](DATA_CARD.md) for what is real, what is estimated, and why.
 
@@ -98,7 +105,7 @@ sees, and the student's own scores are not model inputs. The roadmap fixes all t
 
 1. ~~Package layout, pinned dependencies, CI~~
 2. ~~Real university data for 270 US research universities from College Scorecard~~
-3. A seeded applicant simulator calibrated to each university's real admission rate
+3. ~~Seeded applicant simulator calibrated to each university's admission rate~~
 4. LightGBM vs baselines with grouped cross-validation, calibration, Optuna and MLflow
 5. FastAPI + Gradio app with reach/target/safe lists, SHAP explanations and semantic program search
 6. Grafana dashboard, drift monitoring and a public demo on Hugging Face Spaces

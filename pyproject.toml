@@ -13,6 +13,7 @@ dependencies = [
     "openpyxl>=3.1",
     "prometheus-client>=0.20",
     "pandera>=0.36.0",
+    "scipy>=1.17.1",
 ]
 
 [project.scripts]
