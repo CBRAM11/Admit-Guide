@@ -41,6 +41,11 @@ docker compose up --build
 | Prometheus | http://localhost:9090  |
 | Grafana    | http://localhost:3000  |
 
+Grafana opens straight onto the provisioned **Admit-Guide** dashboard (anonymous read-only
+access; admin login `admin` / `admin`): request rate and p50/p95 latency per endpoint,
+invalid requests, the distribution of predicted chances, UI actions and the helpful-feedback
+share.
+
 ### Configuration
 
 | Variable                   | Default                                             |
@@ -48,6 +53,7 @@ docker compose up --build
 | `ADMIT_GUIDE_PROCESSED`    | `data/processed`                                    |
 | `ADMIT_GUIDE_MODEL`        | `models/admit_model.joblib`                         |
 | `ADMIT_GUIDE_FEEDBACK`     | `var/feedback.jsonl`                                |
+| `ADMIT_GUIDE_PROFILE_LOG`  | `var/profiles.jsonl` (`off` disables)               |
 | `ADMIT_GUIDE_PORT`         | `7860`                                              |
 
 ## Data
@@ -89,6 +95,31 @@ Figures: [calibration](reports/figures/calibration.png), [SHAP](reports/figures/
 Runs are tracked in MLflow (`mlflow.db`). Browse them with
 `uv run --group train mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
+## Monitoring and drift
+
+Each scored profile is appended to `var/profiles.jsonl` with only the numeric and
+categorical inputs (no names, emails or free text). The drift report compares those live
+profiles with the training applicants using the Population Stability Index per feature:
+
+```bash
+uv run python -m admit_guide.drift      # writes reports/drift_report.md
+```
+
+PSI under 0.1 is stable, 0.1-0.25 a moderate shift, and over 0.25 suggests retraining. The
+command exits with status 1 on a major shift, so it can gate a scheduled retraining job.
+
+## Public demo (Hugging Face Spaces)
+
+`.github/workflows/deploy-space.yml` pushes the Docker app to a Hugging Face Space after every
+merge to `main` (or on demand from the Actions tab). To turn it on:
+
+1. Create a free Hugging Face account and a write-access token (Settings > Access Tokens).
+2. In this repository's Settings > Secrets and variables > Actions, add the secret
+   `HF_TOKEN` and the variable `HF_SPACE` (for example `your-name/admit-guide`).
+3. Run the workflow once. The Space is created if it doesn't exist.
+
+Until both are set, the job is skipped.
+
 ## Project layout
 
 ```
@@ -100,8 +131,8 @@ models/              trained model bundle (calibrated LightGBM)
 reports/             metrics, model card, fairness table, figures
 notebooks/           exploration, data audit, model experiments
 tests/               pytest suite
-deployment/          Dockerfile
-monitoring/          Prometheus config
+deployment/          Dockerfile, Hugging Face Space README
+monitoring/          Prometheus config, Grafana datasource and dashboard
 docs/                report, proposal, figures, demo video
 ```
 
@@ -147,7 +178,7 @@ converted to a TOEFL equivalent with the ETS comparison table. Interactive docs:
 3. ~~Seeded applicant simulator calibrated to each university's admission rate~~
 4. ~~LightGBM vs baselines with grouped evaluation, calibration, Optuna, SHAP and MLflow~~
 5. ~~FastAPI + Gradio app with reach/target/safe lists, SHAP explanations and program search~~
-6. Grafana dashboard, drift monitoring and a public demo on Hugging Face Spaces
+6. ~~Grafana dashboard, drift monitoring and a public demo on Hugging Face Spaces~~
 
 ## Documentation
 

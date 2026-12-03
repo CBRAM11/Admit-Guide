@@ -21,6 +21,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
+from admit_guide.drift import log_profile
 from admit_guide.features import FIELDS, build_features
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -149,6 +150,7 @@ class AdmitService:
         profile.validate()
         if unitid not in self._by_id.index:
             raise KeyError(f"Unknown university id {unitid}")
+        log_profile(profile, "predict")
         X = build_features(self._pairs(profile, [unitid]), self.universities)
         prob = float(self.model.predict_proba(X)[0, 1])
         contributions = self._explainer(X).values[0]
@@ -192,6 +194,7 @@ class AdmitService:
         max_tuition: float | None = None,
     ) -> pd.DataFrame:
         profile.validate()
+        log_profile(profile, "recommend")
         ids = self.schools_offering(profile.field)
         schools = self._by_id.loc[ids].reset_index()
         if states:
