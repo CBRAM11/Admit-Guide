@@ -17,6 +17,7 @@ dependencies = [
     "lightgbm>=4.7.0",
     "shap>=0.51.0",
     "joblib>=1.6.0",
+    "numba>=0.61",
 ]
 
 [project.scripts]
