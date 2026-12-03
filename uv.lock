@@ -16,6 +16,7 @@ name = "admit-guide"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "fastapi" },
     { name = "gradio" },
     { name = "joblib" },
     { name = "lightgbm" },
@@ -30,6 +31,7 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "shap", version = "0.51.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "shap", version = "0.54.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -48,6 +50,7 @@ train = [
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi", specifier = ">=0.163.2" },
     { name = "gradio", specifier = ">=5,<6" },
     { name = "joblib", specifier = ">=1.6.0" },
     { name = "lightgbm", specifier = ">=4.7.0" },
@@ -59,6 +62,7 @@ requires-dist = [
     { name = "scikit-learn", specifier = ">=1.5" },
     { name = "scipy", specifier = ">=1.17.1" },
     { name = "shap", specifier = ">=0.51.0" },
+    { name = "uvicorn", specifier = ">=0.30" },
 ]
 
 [package.metadata.requires-dev]

@@ -1,11 +1,12 @@
 attribute,group,roc_auc,brier,actual_rate,predicted_rate,count
-control,Private nonprofit,0.9251,0.0864,0.2312,0.235,2215
-control,Public,0.8763,0.14,0.5634,0.5734,4134
-research_class,R1,0.9132,0.116,0.3948,0.4058,4463
-research_class,R2,0.8857,0.1339,0.5721,0.5725,1886
-region,Midwest,0.89,0.1266,0.6126,0.5942,1430
-region,Northeast,0.9205,0.0882,0.2213,0.2246,1482
-region,South,0.8821,0.14,0.4847,0.5128,2610
-region,West,0.9189,0.1126,0.4498,0.4477,827
-is_international,Domestic,0.8996,0.1273,0.4707,0.4773,3261
-is_international,International,0.9166,0.115,0.4229,0.4322,3088
+control,Private nonprofit,0.8819,0.1363,0.3791,0.3549,1356
+control,Public,0.8326,0.1627,0.5778,0.5738,4818
+research_class,R1,0.8594,0.1522,0.5184,0.5048,3659
+research_class,R2,0.8334,0.1636,0.5571,0.5562,2515
+region,Midwest,0.816,0.1724,0.5714,0.5709,1953
+region,Northeast,0.8848,0.1363,0.4115,0.394,1536
+region,South,0.8364,0.1529,0.6348,0.6199,1402
+region,Territories,0.8737,0.1387,0.3673,0.3918,98
+region,West,0.8385,0.1642,0.5266,0.5218,1185
+is_international,Domestic,0.8373,0.1621,0.545,0.5364,3103
+is_international,International,0.8605,0.1517,0.5233,0.515,3071

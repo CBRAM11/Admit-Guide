@@ -1,16 +1,21 @@
 # Admit-Guide
 
-Admit-Guide helps prospective graduate students in the US do two things:
+Admit-Guide estimates graduate admission chances at **270 real US research universities** and
+explains them. Enter your profile once and get:
 
-- **Estimate admission chances** for a university from GRE, TOEFL/IELTS and CGPA.
-- **Find programs** that match free-text interests such as "machine learning" or "data science".
+- a **reach / target / safer** list of every school offering your field, with filters for
+  state, school type and tuition;
+- a **per-school explanation** of what raised or lowered your chance (SHAP);
+- a **program finder** over 32,825 graduate programs, ranked by match and by your chance.
 
-It ships as a Gradio web app, with Prometheus and Grafana monitoring in Docker Compose.
+It runs as a FastAPI service with a Gradio UI, a JSON API and Prometheus metrics, packaged with
+Docker Compose alongside Prometheus and Grafana.
 
-> **Status:** this is the original course prototype, restructured into a package. It uses a
-> hand-built dataset of 10 universities and a rule-derived label, so its predictions are
-> illustrative only. An upgrade to real university data and a properly evaluated model is in
-> progress. See the [roadmap](#roadmap).
+![School list](docs/images/app_school_list.png)
+
+> Chances come from a LightGBM model trained on **simulated** applicants calibrated to each
+> school's published admission rate. It is a planning aid, not a prediction of real decisions.
+> See the [data card](DATA_CARD.md) and [model card](reports/model_card.md).
 
 ## Quick start
 
@@ -21,7 +26,8 @@ uv sync
 uv run admit-guide
 ```
 
-The UI opens at http://localhost:7860 and Prometheus metrics are served at http://localhost:8000/metrics.
+The UI opens at http://localhost:7860, the API docs at http://localhost:7860/docs and
+Prometheus metrics at http://localhost:7860/metrics.
 
 ### With Docker (app + Prometheus + Grafana)
 
@@ -31,8 +37,7 @@ docker compose up --build
 
 | Service    | URL                    |
 | ---------- | ---------------------- |
-| App        | http://localhost:7860  |
-| Metrics    | http://localhost:8000  |
+| App + API  | http://localhost:7860  |
 | Prometheus | http://localhost:9090  |
 | Grafana    | http://localhost:3000  |
 
@@ -40,10 +45,10 @@ docker compose up --build
 
 | Variable                   | Default                                             |
 | -------------------------- | --------------------------------------------------- |
-| `ADMIT_GUIDE_DATA`         | `data/raw/university_admission_requirements.xlsx`   |
-| `ADMIT_GUIDE_FEEDBACK`     | `var/feedback_log.txt`                              |
+| `ADMIT_GUIDE_PROCESSED`    | `data/processed`                                    |
+| `ADMIT_GUIDE_MODEL`        | `models/admit_model.joblib`                         |
+| `ADMIT_GUIDE_FEEDBACK`     | `var/feedback.jsonl`                                |
 | `ADMIT_GUIDE_PORT`         | `7860`                                              |
-| `ADMIT_GUIDE_METRICS_PORT` | `8000`                                              |
 
 ## Data
 
@@ -55,7 +60,7 @@ uv run python -m admit_guide.data.build --download
 ```
 
 Training data comes from a seeded applicant simulator calibrated to each school's admission
-rate (159,718 applications from 20,000 applicants by default):
+rate (159,825 applications from 20,000 applicants by default):
 
 ```bash
 uv run python -m admit_guide.simulate --applicants 20000 --seed 42
@@ -72,11 +77,11 @@ simulator's true probability, the best any model can do.
 
 | Model | ROC-AUC | Brier | ECE |
 | --- | --- | --- | --- |
-| Original prototype rule | 0.777 | 0.194 | 0.086 |
-| Logistic regression | 0.904 | 0.125 | 0.014 |
-| Random forest | 0.900 | 0.127 | 0.021 |
-| **LightGBM, tuned + calibrated** | **0.908** | **0.121** | **0.013** |
-| Ceiling (simulator truth) | 0.928 | 0.106 | 0.014 |
+| Original prototype rule | 0.771 | 0.194 | 0.043 |
+| Logistic regression | 0.847 | 0.158 | 0.013 |
+| Random forest | 0.842 | 0.161 | 0.020 |
+| **LightGBM, tuned + calibrated** | **0.849** | **0.157** | **0.017** |
+| Ceiling (simulator truth) | 0.879 | 0.140 | 0.012 |
 
 Details, per-group results and limitations: [model card](reports/model_card.md).
 Figures: [calibration](reports/figures/calibration.png), [SHAP](reports/figures/shap_summary.png).
@@ -87,7 +92,7 @@ Runs are tracked in MLflow (`mlflow.db`). Browse them with
 ## Project layout
 
 ```
-src/admit_guide/     application package (Gradio app, data pipeline)
+src/admit_guide/     package: data pipeline, simulator, features, training, service, API, UI
 data/raw/            original 10-university prototype sheet
 data/processed/      built university and program tables (+ manifest)
 data/reference/      hand-checked graduate requirements
@@ -112,16 +117,28 @@ uv run pre-commit install     # optional: run checks on every commit
 
 CI runs lint, tests and a Docker build on every pull request.
 
-## How it works today
+## API
 
-- **Admission estimate:** your scores are compared with the university's typical requirements
-  (70% of the score). A Random Forest "accessibility" score for the university makes up the
-  other 30%.
-- **Program finder:** TF-IDF similarity between your query and each university's program areas.
-- **Monitoring:** request counts, latency histograms and feedback counts are exported to Prometheus.
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/health` | Status and number of universities |
+| GET | `/api/universities` | Names and ids for the school picker |
+| POST | `/api/predict` | Chance at one school, with top factors |
+| POST | `/api/recommend` | Chance at every school offering your field, bucketed, with filters |
+| POST | `/api/programs` | Program search, optionally with your chance per result |
+| GET | `/metrics` | Prometheus metrics (requests, latency, errors, predicted-probability histogram, feedback) |
 
-Known limitations: 10 universities, the label is derived from the same features the model
-sees, and the student's own scores are not model inputs. The roadmap fixes all three.
+```bash
+curl -s localhost:7860/api/predict -H 'content-type: application/json' \
+  -d '{"profile": {"gre": 322, "gpa": 3.6, "field": "Computer Science"}, "unitid": 134130}'
+```
+
+Inputs are validated (GRE 260-340, GPA 0-4, TOEFL 0-120, IELTS 0-9, ratings 1-5); IELTS is
+converted to a TOEFL equivalent with the ETS comparison table. Interactive docs: `/docs`.
+
+| Explain one school | Find programs |
+| --- | --- |
+| ![Explain](docs/images/app_explain.png) | ![Programs](docs/images/app_programs.png) |
 
 ## Roadmap
 
@@ -129,7 +146,7 @@ sees, and the student's own scores are not model inputs. The roadmap fixes all t
 2. ~~Real university data for 270 US research universities from College Scorecard~~
 3. ~~Seeded applicant simulator calibrated to each university's admission rate~~
 4. ~~LightGBM vs baselines with grouped evaluation, calibration, Optuna, SHAP and MLflow~~
-5. FastAPI + Gradio app with reach/target/safe lists, SHAP explanations and semantic program search
+5. ~~FastAPI + Gradio app with reach/target/safe lists, SHAP explanations and program search~~
 6. Grafana dashboard, drift monitoring and a public demo on Hugging Face Spaces
 
 ## Documentation
