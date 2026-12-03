@@ -1,0 +1,68 @@
+{
+  "metrics": {
+    "Prototype rule": {
+      "roc_auc": 0.7765,
+      "pr_auc": 0.7438,
+      "brier": 0.1935,
+      "log_loss": 0.5646,
+      "ece": 0.0862,
+      "mae_vs_true_prob": 0.2476
+    },
+    "Logistic regression": {
+      "roc_auc": 0.9035,
+      "pr_auc": 0.878,
+      "brier": 0.1248,
+      "log_loss": 0.389,
+      "ece": 0.0142,
+      "mae_vs_true_prob": 0.0893
+    },
+    "Random forest": {
+      "roc_auc": 0.8997,
+      "pr_auc": 0.8693,
+      "brier": 0.1272,
+      "log_loss": 0.3979,
+      "ece": 0.0211,
+      "mae_vs_true_prob": 0.1026
+    },
+    "LightGBM (raw)": {
+      "roc_auc": 0.9082,
+      "pr_auc": 0.8813,
+      "brier": 0.1212,
+      "log_loss": 0.3793,
+      "ece": 0.0117,
+      "mae_vs_true_prob": 0.0812
+    },
+    "LightGBM (calibrated)": {
+      "roc_auc": 0.9082,
+      "pr_auc": 0.8813,
+      "brier": 0.1213,
+      "log_loss": 0.3795,
+      "ece": 0.0132,
+      "mae_vs_true_prob": 0.081
+    },
+    "Simulator truth (ceiling)": {
+      "roc_auc": 0.9283,
+      "pr_auc": 0.907,
+      "brier": 0.1062,
+      "log_loss": 0.3369,
+      "ece": 0.0136,
+      "mae_vs_true_prob": 0.0
+    }
+  },
+  "params": {
+    "n_estimators": 550,
+    "learning_rate": 0.04211172829279738,
+    "num_leaves": 8,
+    "min_child_samples": 64,
+    "subsample": 0.756122692286103,
+    "colsample_bytree": 0.6454703253327787,
+    "reg_lambda": 0.011359943369902372,
+    "subsample_freq": 1,
+    "cv_log_loss": 0.3856898961281261
+  },
+  "sizes": {
+    "fit": 86330,
+    "cal": 15895,
+    "test": 6349
+  }
+}
