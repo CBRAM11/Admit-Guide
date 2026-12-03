@@ -1,0 +1,6 @@
+.git
+.venv
+docs
+notebooks
+var
+**/__pycache__

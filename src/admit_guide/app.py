@@ -1,44 +1,44 @@
+"""Admit-Guide Gradio app: admission estimate and program finder.
+
+Behaviour matches the original prototype; only file paths and startup moved.
+"""
+
 import os
-import pandas as pd
-import numpy as np
+from pathlib import Path
 
 import gradio as gr
-
+import pandas as pd
+from prometheus_client import Counter, Histogram, start_http_server
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, MinMaxScaler
-from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 
-
-
-from prometheus_client import Counter, Histogram, generate_latest
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DATA_PATH = Path(
+    os.environ.get(
+        "ADMIT_GUIDE_DATA",
+        REPO_ROOT / "data" / "raw" / "university_admission_requirements.xlsx",
+    )
+)
+FEEDBACK_PATH = Path(os.environ.get("ADMIT_GUIDE_FEEDBACK", REPO_ROOT / "var" / "feedback_log.txt"))
 
 REQUEST_COUNT = Counter(
-    "admitguide_requests_total",
-    "Total number of requests received",
-    ["endpoint"]
+    "admitguide_requests_total", "Total number of requests received", ["endpoint"]
 )
 
 RESPONSE_TIME = Histogram(
-    "admitguide_response_seconds",
-    "Response time for each request",
-    ["endpoint"]
+    "admitguide_response_seconds", "Response time for each request", ["endpoint"]
 )
 
-FEEDBACK_COUNT = Counter(
-    "admitguide_feedback_total",
-    "Total number of feedback submissions"
-)
+FEEDBACK_COUNT = Counter("admitguide_feedback_total", "Total number of feedback submissions")
 
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "university_admission_requirements.xlsx")
-
-if not os.path.exists(DATA_PATH):
+if not DATA_PATH.exists():
     raise FileNotFoundError(
-        f"Dataset not found at {DATA_PATH}. "
-        f"Place 'university_admission_requirements.xlsx' in the project folder."
+        f"Dataset not found at {DATA_PATH}. Set ADMIT_GUIDE_DATA or restore data/raw/."
     )
 
 df = pd.read_excel(DATA_PATH)
@@ -66,7 +66,6 @@ df["Admission_Label"] = (
     + (df["University Rating (1-5)"] <= 3).astype(int)
 )
 df["Admission_Label"] = (df["Admission_Label"] >= 2).astype(int)
-
 
 
 num_features = [
@@ -105,15 +104,17 @@ y = df["Admission_Label"]
 pipeline.fit(X, y)
 
 
-
 df["Program_Description"] = (
     df["University"].astype(str)
-    + " | Program Area: " + df["Program Strength Area"].astype(str)
-    + " | Location: " + df["Location (State)"].astype(str)
+    + " | Program Area: "
+    + df["Program Strength Area"].astype(str)
+    + " | Location: "
+    + df["Location (State)"].astype(str)
 )
 
 tfidf_vectorizer = TfidfVectorizer(stop_words="english")
 tfidf_matrix = tfidf_vectorizer.fit_transform(df["Program_Description"].fillna(""))
+
 
 def find_university_row(university_name: str):
     if not isinstance(university_name, str) or not university_name.strip():
@@ -122,7 +123,6 @@ def find_university_row(university_name: str):
     if mask.any():
         return df[mask].iloc[0]
     return None
-
 
 
 @RESPONSE_TIME.labels("admission_predict").time()
@@ -149,17 +149,19 @@ def predict_admission_student(gre, toefl, ielts, cgpa, university, feedback):
         )
 
         uni_features = pd.DataFrame(
-            [{
-                "Average GRE Required": req_gre,
-                "Average TOEFL Required": req_toefl,
-                "Average IELTS Required": req_ielts,
-                "Minimum CGPA Required": req_cgpa,
-                "Acceptance Rate (%)": float(uni_row["Acceptance Rate (%)"]),
-                "University Rating (1-5)": float(uni_row["University Rating (1-5)"]),
-                "University": str(uni_row["University"]),
-                "Location (State)": str(uni_row["Location (State)"]),
-                "Program Strength Area": str(uni_row["Program Strength Area"]),
-            }]
+            [
+                {
+                    "Average GRE Required": req_gre,
+                    "Average TOEFL Required": req_toefl,
+                    "Average IELTS Required": req_ielts,
+                    "Minimum CGPA Required": req_cgpa,
+                    "Acceptance Rate (%)": float(uni_row["Acceptance Rate (%)"]),
+                    "University Rating (1-5)": float(uni_row["University Rating (1-5)"]),
+                    "University": str(uni_row["University"]),
+                    "Location (State)": str(uni_row["Location (State)"]),
+                    "Program Strength Area": str(uni_row["Program Strength Area"]),
+                }
+            ]
         )
 
         difficulty_prob = pipeline.predict_proba(uni_features)[0][1]
@@ -167,20 +169,20 @@ def predict_admission_student(gre, toefl, ielts, cgpa, university, feedback):
         final_prob = round(final_prob, 2)
 
         if isinstance(feedback, str) and feedback.strip():
-            with open(os.path.join(os.path.dirname(__file__), "feedback_log.txt"), "a", encoding="utf-8") as f:
+            FEEDBACK_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with open(FEEDBACK_PATH, "a", encoding="utf-8") as f:
                 f.write(feedback.strip() + "\n")
             FEEDBACK_COUNT.inc()
 
         html = f"""
-        <h3>Admission Evaluation for {uni_row['University']}</h3>
+        <h3>Admission Evaluation for {uni_row["University"]}</h3>
         <b>Final Admission Probability:</b> {final_prob}%<br>
         <b>Requirement Match Score:</b> {match_score} / 4<br>
-        <b>University Difficulty Score:</b> {round(difficulty_prob*100, 2)}%<br><br>
+        <b>University Difficulty Score:</b> {round(difficulty_prob * 100, 2)}%<br><br>
         """
         return html
     except Exception as e:
         return f"<b>Error during prediction:</b> {e}"
-
 
 
 @RESPONSE_TIME.labels("program_search").time()
@@ -209,14 +211,13 @@ def search_programs(interest_text):
             "Average GRE Required",
             "Minimum CGPA Required",
             "Acceptance Rate (%)",
-            "University Rating (1-5)"
+            "University Rating (1-5)",
         ]
 
         return results[display_cols].to_html(index=False)
 
     except Exception as e:
         return f"Error during search: {e}"
-
 
 
 def build_app():
@@ -237,31 +238,22 @@ def build_app():
 
             out = gr.HTML()
             gr.Button("Predict").click(
-                predict_admission_student,
-                [gre, toefl, ielts, cgpa, uni, feedback],
-                out
+                predict_admission_student, [gre, toefl, ielts, cgpa, uni, feedback], out
             )
 
         with gr.Tab("Program Finder"):
             interest = gr.Textbox(label="Describe your interests")
             out2 = gr.HTML()
-            gr.Button("Search").click(
-                search_programs,
-                [interest],
-                out2
-            )
+            gr.Button("Search").click(search_programs, [interest], out2)
 
     return demo
 
 
-
-from prometheus_client import start_http_server
-
-start_http_server(8000)
-
-
+def main():
+    start_http_server(int(os.environ.get("ADMIT_GUIDE_METRICS_PORT", 8000)))
+    app = build_app()
+    app.launch(server_name="0.0.0.0", server_port=int(os.environ.get("ADMIT_GUIDE_PORT", 7860)))
 
 
 if __name__ == "__main__":
-    app = build_app()
-    app.launch(server_name="0.0.0.0", server_port=7860)
+    main()
