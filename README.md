@@ -45,11 +45,25 @@ docker compose up --build
 | `ADMIT_GUIDE_PORT`         | `7860`                                              |
 | `ADMIT_GUIDE_METRICS_PORT` | `8000`                                              |
 
+## Data
+
+`data/processed/` holds 270 real US research universities (R1 and R2) and their 32,825 graduate
+programs, built from the U.S. Department of Education's College Scorecard. Rebuild it with:
+
+```bash
+uv run python -m admit_guide.data.build --download
+```
+
+Graduate test requirements are estimated from selectivity unless checked against a program's
+own page. See the [data card](DATA_CARD.md) for what is real, what is estimated, and why.
+
 ## Project layout
 
 ```
-src/admit_guide/     application package (Gradio app, models, metrics)
-data/raw/            source data
+src/admit_guide/     application package (Gradio app, data pipeline)
+data/raw/            original 10-university prototype sheet
+data/processed/      built university and program tables (+ manifest)
+data/reference/      hand-checked graduate requirements
 notebooks/           exploration, data audit, model experiments
 tests/               pytest suite
 deployment/          Dockerfile
@@ -82,9 +96,8 @@ sees, and the student's own scores are not model inputs. The roadmap fixes all t
 
 ## Roadmap
 
-1. ~~Package layout, pinned dependencies, CI~~ (this release)
-2. Real university data for 200 to 400 US universities from the U.S. Department of Education
-   College Scorecard
+1. ~~Package layout, pinned dependencies, CI~~
+2. ~~Real university data for 270 US research universities from College Scorecard~~
 3. A seeded applicant simulator calibrated to each university's real admission rate
 4. LightGBM vs baselines with grouped cross-validation, calibration, Optuna and MLflow
 5. FastAPI + Gradio app with reach/target/safe lists, SHAP explanations and semantic program search

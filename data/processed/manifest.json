@@ -1,0 +1,25 @@
+{
+  "built_at_utc": "2026-12-03T17:20:37+00:00",
+  "source": "U.S. Department of Education, College Scorecard (public domain)",
+  "source_files": {
+    "institution": {
+      "name": "Most-Recent-Cohorts-Institution.csv",
+      "sha256": "f6337c0038c0eee635d56d05ffb3e9a58105984af63c2e69b4230ced93a8c072"
+    },
+    "field_of_study": {
+      "name": "Most-Recent-Cohorts-Field-of-Study.csv",
+      "sha256": "2559922449453b6cc137c65d1a4e84c3202c89617b955b60c34ea6cefb89c6cc"
+    }
+  },
+  "universities": 270,
+  "universities_by_class": {
+    "R1": 146,
+    "R2": 124
+  },
+  "requirements_checked": 0,
+  "graduate_programs": 32825,
+  "outputs": {
+    "universities.csv": "91c866328ad51e8338d81b7c73c351884cc66fc8325f5b32e2f5df569abb889d",
+    "programs.csv": "410ff0622e78fc524b66b812fe8231ca74a670280680e7cf265777ff1086c5fd"
+  }
+}

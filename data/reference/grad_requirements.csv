@@ -1,0 +1,4 @@
+# Graduate requirements checked on each program's own admissions page.
+# These override the selectivity-based estimate for that university.
+# unitid comes from data/processed/universities.csv. Leave a value blank to keep the estimate.
+unitid,typical_gre,min_toefl,min_ielts,min_gpa,source_url,checked_on
