@@ -1,0 +1,43 @@
+[project]
+name = "admit-guide"
+version = "0.1.0"
+description = "Graduate admission guidance: admission-chance estimates and program search for US universities."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Chathur Buja Ram Bathi" }]
+dependencies = [
+    "gradio>=5,<6",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "openpyxl>=3.1",
+    "prometheus-client>=0.20",
+]
+
+[project.scripts]
+admit-guide = "admit_guide.app:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "pre-commit>=3.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/admit_guide"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
