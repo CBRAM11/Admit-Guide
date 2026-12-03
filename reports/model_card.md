@@ -14,41 +14,42 @@ LightGBM gradient-boosted trees, tuned with Optuna on 4-fold cross-validation gr
 university, then calibrated with Platt (sigmoid) scaling on universities held out from fitting.
 University name and ID are not features.
 
-Best parameters: `{"n_estimators": 550, "learning_rate": 0.0421, "num_leaves": 8, "min_child_samples": 64, "subsample": 0.7561, "colsample_bytree": 0.6455, "reg_lambda": 0.0114, "subsample_freq": 1}`
+Best parameters: `{"n_estimators": 250, "learning_rate": 0.0586, "num_leaves": 8, "min_child_samples": 206, "subsample": 0.9364, "colsample_bytree": 0.7135, "reg_lambda": 2.9028, "subsample_freq": 1}`
 
 ## Evaluation
 
-Test set: 6,349 applications from applicants **and** universities that were not
-used in training or calibration (trained on 86,330, calibrated on 15,895).
+Test set: 6,174 applications from applicants **and** universities that were not
+used in training or calibration (trained on 87,330, calibrated on 15,742).
 
 |                           |   roc_auc |   pr_auc |   brier |   log_loss |    ece |   mae_vs_true_prob |
 |:--------------------------|----------:|---------:|--------:|-----------:|-------:|-------------------:|
-| Prototype rule            |    0.7765 |   0.7438 |  0.1935 |     0.5646 | 0.0862 |             0.2476 |
-| Logistic regression       |    0.9035 |   0.878  |  0.1248 |     0.389  | 0.0142 |             0.0893 |
-| Random forest             |    0.8997 |   0.8693 |  0.1272 |     0.3979 | 0.0211 |             0.1026 |
-| LightGBM (raw)            |    0.9082 |   0.8813 |  0.1212 |     0.3793 | 0.0117 |             0.0812 |
-| LightGBM (calibrated)     |    0.9082 |   0.8813 |  0.1213 |     0.3795 | 0.0132 |             0.081  |
-| Simulator truth (ceiling) |    0.9283 |   0.907  |  0.1062 |     0.3369 | 0.0136 |             0      |
+| Prototype rule            |    0.7713 |   0.7808 |  0.1944 |     0.5779 | 0.0434 |             0.1862 |
+| Logistic regression       |    0.8468 |   0.8575 |  0.1584 |     0.4772 | 0.0129 |             0.0979 |
+| Random forest             |    0.8423 |   0.8519 |  0.1608 |     0.485  | 0.0203 |             0.1093 |
+| LightGBM (raw)            |    0.8492 |   0.8595 |  0.1568 |     0.4741 | 0.0162 |             0.0946 |
+| LightGBM (calibrated)     |    0.8492 |   0.8595 |  0.1569 |     0.4743 | 0.0174 |             0.0944 |
+| Simulator truth (ceiling) |    0.8792 |   0.8869 |  0.1398 |     0.4296 | 0.0119 |             0      |
 
-The calibrated LightGBM reaches ROC-AUC 0.9082 against a ceiling of
-0.9283 (the simulator's true probabilities, which no model can beat), with an
-expected calibration error of 0.0132. Its predictions are on average
-0.081 away from the true probability.
+The calibrated LightGBM reaches ROC-AUC 0.8492 against a ceiling of
+0.8792 (the simulator's true probabilities, which no model can beat), with an
+expected calibration error of 0.0174. Its predictions are on average
+0.0944 away from the true probability.
 
 ## Behaviour across groups
 
 | attribute        | group             |   count |   roc_auc |   brier |   actual_rate |   predicted_rate |
 |:-----------------|:------------------|--------:|----------:|--------:|--------------:|-----------------:|
-| control          | Private nonprofit |    2215 |    0.9251 |  0.0864 |        0.2312 |           0.235  |
-| control          | Public            |    4134 |    0.8763 |  0.14   |        0.5634 |           0.5734 |
-| research_class   | R1                |    4463 |    0.9132 |  0.116  |        0.3948 |           0.4058 |
-| research_class   | R2                |    1886 |    0.8857 |  0.1339 |        0.5721 |           0.5725 |
-| region           | Midwest           |    1430 |    0.89   |  0.1266 |        0.6126 |           0.5942 |
-| region           | Northeast         |    1482 |    0.9205 |  0.0882 |        0.2213 |           0.2246 |
-| region           | South             |    2610 |    0.8821 |  0.14   |        0.4847 |           0.5128 |
-| region           | West              |     827 |    0.9189 |  0.1126 |        0.4498 |           0.4477 |
-| is_international | Domestic          |    3261 |    0.8996 |  0.1273 |        0.4707 |           0.4773 |
-| is_international | International     |    3088 |    0.9166 |  0.115  |        0.4229 |           0.4322 |
+| control          | Private nonprofit |    1356 |    0.8819 |  0.1363 |        0.3791 |           0.3549 |
+| control          | Public            |    4818 |    0.8326 |  0.1627 |        0.5778 |           0.5738 |
+| research_class   | R1                |    3659 |    0.8594 |  0.1522 |        0.5184 |           0.5048 |
+| research_class   | R2                |    2515 |    0.8334 |  0.1636 |        0.5571 |           0.5562 |
+| region           | Midwest           |    1953 |    0.816  |  0.1724 |        0.5714 |           0.5709 |
+| region           | Northeast         |    1536 |    0.8848 |  0.1363 |        0.4115 |           0.394  |
+| region           | South             |    1402 |    0.8364 |  0.1529 |        0.6348 |           0.6199 |
+| region           | Territories       |      98 |    0.8737 |  0.1387 |        0.3673 |           0.3918 |
+| region           | West              |    1185 |    0.8385 |  0.1642 |        0.5266 |           0.5218 |
+| is_international | Domestic          |    3103 |    0.8373 |  0.1621 |        0.545  |           0.5364 |
+| is_international | International     |    3071 |    0.8605 |  0.1517 |        0.5233 |           0.515  |
 
 Groups here are school type, research class, Census region and applicant residency. Applicant
 demographics (gender, race, income) are not simulated, so this is not a fairness audit of

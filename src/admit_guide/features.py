@@ -66,13 +66,15 @@ def build_features(pairs: pd.DataFrame, universities: pd.DataFrame) -> pd.DataFr
         raise ValueError("Some rows reference a university that is not in the table")
 
     intl = df["is_international"].astype(bool)
+    toefl = pd.to_numeric(df["toefl"], errors="coerce")
     out = pd.DataFrame(index=df.index)
     for col in APPLICANT_NUMERIC + SCHOOL_NUMERIC:
-        out[col] = df[col].astype(float)
-    out["toefl"] = np.where(intl, df["toefl"], np.nan)
+        if col != "toefl":
+            out[col] = df[col].astype(float)
+    out["toefl"] = np.where(intl, toefl, np.nan)
     out["gre_gap"] = df["gre"] - df["typical_gre"]
     out["gpa_gap"] = df["gpa"] - df["min_gpa"]
-    out["toefl_short"] = np.where(intl, np.maximum(0, df["min_toefl"] - df["toefl"].fillna(0)), 0)
+    out["toefl_short"] = np.where(intl, np.maximum(0, df["min_toefl"] - toefl.fillna(0)), 0)
     out["is_international"] = intl.astype(int)
     out["is_r1"] = (df["research_class"] == "R1").astype(int)
     out["is_public"] = (df["control"] == "Public").astype(int)

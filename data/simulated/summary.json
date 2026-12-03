@@ -6,31 +6,31 @@
     "max_schools": 12,
     "international_share": 0.5,
     "weights": {
-      "gre_gap": 0.8,
-      "gpa_gap": 1.0,
-      "toefl_short": -1.5,
-      "gpa_below_floor": -2.0,
-      "research_pubs": 0.45,
-      "research_months": 0.03,
-      "work_years": 0.12,
-      "sop_strength": 0.35,
-      "lor_strength": 0.4,
-      "undergrad_tier": 0.3
+      "gre_gap": 0.5,
+      "gpa_gap": 0.55,
+      "toefl_short": -1.0,
+      "gpa_below_floor": -1.2,
+      "research_pubs": 0.3,
+      "research_months": 0.02,
+      "work_years": 0.08,
+      "sop_strength": 0.25,
+      "lor_strength": 0.3,
+      "undergrad_tier": 0.2
     },
-    "hidden_noise_sd": 0.9,
+    "hidden_noise_sd": 0.8,
     "grad_rate_multiplier": 0.8,
     "target_rate_bounds": [
       0.03,
       0.75
     ]
   },
-  "applications": 159718,
+  "applications": 159825,
   "applicants": 20000,
   "universities_with_applications": 270,
-  "overall_admit_rate": 0.4646,
-  "median_applications_per_school": 612,
+  "overall_admit_rate": 0.4972,
+  "median_applications_per_school": 627,
   "admit_rate_abs_error_schools_200plus": {
-    "mean": 0.0113,
-    "max": 0.0536
+    "mean": 0.0132,
+    "max": 0.0449
   }
 }

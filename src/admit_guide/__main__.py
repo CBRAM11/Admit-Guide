@@ -1,3 +1,3 @@
-from admit_guide.app import main
+from admit_guide.api import main
 
 main()
