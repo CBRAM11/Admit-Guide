@@ -4,8 +4,10 @@
 
 | Table | File | Rows | Grain |
 | --- | --- | --- | --- |
-| Universities | `data/processed/universities.csv` | see `manifest.json` | one US research university |
-| Graduate programs | `data/processed/programs.csv` | see `manifest.json` | university x CIP program x credential level |
+| Universities | `data/processed/universities.csv` | 270 (146 R1, 124 R2; 194 public, 76 private nonprofit; 50 states + DC) | one US research university |
+| Graduate programs | `data/processed/programs.csv` | 32,825 | university x CIP program x credential level |
+
+Counts are from the build on 2026-12-03 (Scorecard institution file dated 2026-11-02, field-of-study file dated 2026-10-15).
 
 Built by `uv run python -m admit_guide.data.build --download`. Every build writes
 `data/processed/manifest.json` with the source file names, their SHA-256 hashes and row counts.

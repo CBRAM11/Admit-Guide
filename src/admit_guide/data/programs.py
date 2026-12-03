@@ -44,6 +44,17 @@ FAMILY_AREAS = {
     "04": "Architecture",
     "03": "Environmental Science",
     "01": "Agriculture",
+    "05": "Area & Cultural Studies",
+    "38": "Philosophy & Religion",
+    "39": "Philosophy & Religion",
+    "19": "Human Sciences",
+    "43": "Criminal Justice & Security",
+    "31": "Kinesiology & Recreation",
+    "24": "Liberal Arts",
+    "25": "Library Science",
+    "29": "Military Technologies",
+    "60": "Health",
+    "61": "Health",
 }
 
 

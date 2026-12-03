@@ -95,7 +95,11 @@ def download(raw_dir: Path) -> dict[str, Path]:
         target = raw_dir / f"scorecard_{key}.csv"
         if url.lower().endswith(".zip"):
             with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-                csv_names = [n for n in archive.namelist() if n.lower().endswith(".csv")]
+                csv_names = [
+                    n
+                    for n in archive.namelist()
+                    if n.lower().endswith(".csv") and not n.startswith("__MACOSX")
+                ]
                 target.write_bytes(archive.read(csv_names[0]))
         else:
             target.write_bytes(payload)
