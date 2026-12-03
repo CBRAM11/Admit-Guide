@@ -1,0 +1,36 @@
+{
+  "config": {
+    "applicants": 20000,
+    "seed": 42,
+    "min_schools": 4,
+    "max_schools": 12,
+    "international_share": 0.5,
+    "weights": {
+      "gre_gap": 0.8,
+      "gpa_gap": 1.0,
+      "toefl_short": -1.5,
+      "gpa_below_floor": -2.0,
+      "research_pubs": 0.45,
+      "research_months": 0.03,
+      "work_years": 0.12,
+      "sop_strength": 0.35,
+      "lor_strength": 0.4,
+      "undergrad_tier": 0.3
+    },
+    "hidden_noise_sd": 0.9,
+    "grad_rate_multiplier": 0.8,
+    "target_rate_bounds": [
+      0.03,
+      0.75
+    ]
+  },
+  "applications": 159718,
+  "applicants": 20000,
+  "universities_with_applications": 270,
+  "overall_admit_rate": 0.4646,
+  "median_applications_per_school": 612,
+  "admit_rate_abs_error_schools_200plus": {
+    "mean": 0.0113,
+    "max": 0.0536
+  }
+}
