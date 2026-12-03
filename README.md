@@ -1,0 +1,105 @@
+# Admit-Guide
+
+Admit-Guide helps prospective graduate students in the US do two things:
+
+- **Estimate admission chances** for a university from GRE, TOEFL/IELTS and CGPA.
+- **Find programs** that match free-text interests such as "machine learning" or "data science".
+
+It ships as a Gradio web app, with Prometheus and Grafana monitoring in Docker Compose.
+
+> **Status:** this is the original course prototype, restructured into a package. It uses a
+> hand-built dataset of 10 universities and a rule-derived label, so its predictions are
+> illustrative only. An upgrade to real university data and a properly evaluated model is in
+> progress. See the [roadmap](#roadmap).
+
+## Quick start
+
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run admit-guide
+```
+
+The UI opens at http://localhost:7860 and Prometheus metrics are served at http://localhost:8000/metrics.
+
+### With Docker (app + Prometheus + Grafana)
+
+```bash
+docker compose up --build
+```
+
+| Service    | URL                    |
+| ---------- | ---------------------- |
+| App        | http://localhost:7860  |
+| Metrics    | http://localhost:8000  |
+| Prometheus | http://localhost:9090  |
+| Grafana    | http://localhost:3000  |
+
+### Configuration
+
+| Variable                   | Default                                             |
+| -------------------------- | --------------------------------------------------- |
+| `ADMIT_GUIDE_DATA`         | `data/raw/university_admission_requirements.xlsx`   |
+| `ADMIT_GUIDE_FEEDBACK`     | `var/feedback_log.txt`                              |
+| `ADMIT_GUIDE_PORT`         | `7860`                                              |
+| `ADMIT_GUIDE_METRICS_PORT` | `8000`                                              |
+
+## Project layout
+
+```
+src/admit_guide/     application package (Gradio app, models, metrics)
+data/raw/            source data
+notebooks/           exploration, data audit, model experiments
+tests/               pytest suite
+deployment/          Dockerfile
+monitoring/          Prometheus config
+docs/                report, proposal, figures, demo video
+```
+
+## Development
+
+```bash
+uv sync                       # installs runtime + dev dependencies
+uv run ruff check .           # lint
+uv run ruff format .          # format
+uv run pytest                 # tests
+uv run pre-commit install     # optional: run checks on every commit
+```
+
+CI runs lint, tests and a Docker build on every pull request.
+
+## How it works today
+
+- **Admission estimate:** your scores are compared with the university's typical requirements
+  (70% of the score). A Random Forest "accessibility" score for the university makes up the
+  other 30%.
+- **Program finder:** TF-IDF similarity between your query and each university's program areas.
+- **Monitoring:** request counts, latency histograms and feedback counts are exported to Prometheus.
+
+Known limitations: 10 universities, the label is derived from the same features the model
+sees, and the student's own scores are not model inputs. The roadmap fixes all three.
+
+## Roadmap
+
+1. ~~Package layout, pinned dependencies, CI~~ (this release)
+2. Real university data for 200 to 400 US universities from the U.S. Department of Education
+   College Scorecard
+3. A seeded applicant simulator calibrated to each university's real admission rate
+4. LightGBM vs baselines with grouped cross-validation, calibration, Optuna and MLflow
+5. FastAPI + Gradio app with reach/target/safe lists, SHAP explanations and semantic program search
+6. Grafana dashboard, drift monitoring and a public demo on Hugging Face Spaces
+
+## Documentation
+
+- [Project report (PDF)](docs/report.pdf)
+- [Demo video](docs/media/system_demo.mp4)
+
+## Disclaimer
+
+Admit-Guide is a decision-support prototype. It does not use real admissions decisions, and
+its output is not a guarantee of admission.
+
+## License
+
+[MIT](LICENSE)

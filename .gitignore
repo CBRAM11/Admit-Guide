@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Runtime output
+var/
+.gradio/
+feedback_log.txt
+mlruns/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
