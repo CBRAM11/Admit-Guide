@@ -12,6 +12,7 @@ dependencies = [
     "scikit-learn>=1.5",
     "openpyxl>=3.1",
     "prometheus-client>=0.20",
+    "pandera>=0.36.0",
 ]
 
 [project.scripts]
