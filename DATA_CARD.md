@@ -71,16 +71,19 @@ How it works (all in `src/admit_guide/simulate.py`):
    their field (from the field-of-study data), mostly near their own level and slightly above it.
 3. **Decision.** Log-odds = school intercept + weighted gaps to the school's typical GRE and GPA
    floor + a TOEFL shortfall penalty + research, experience, statement, letters, undergraduate
-   tier + **hidden noise** (sd 0.9) for everything an application form never shows.
+   tier + **hidden noise** (sd 0.8) for everything an application form never shows.
 4. **Calibration.** Each school's intercept is solved so its mean admit probability equals its
    target: Scorecard admission rate x 0.8, clipped to 3%-75%.
 5. **Outcome.** `admitted` is a Bernoulli draw from `true_admit_prob`. Both are saved, so a model
    can be scored against the best achievable predictions.
 
-Default run (20,000 applicants): 159,718 applications across all 270 schools, overall admit
-rate 46.5%. The true probabilities reach ROC-AUC 0.928 against the outcomes, which is the
-ceiling for any model. A plain logistic regression on hand-built gap features reaches 0.877 on
-held-out schools.
+Default run (20,000 applicants): 159,825 applications across all 270 schools, overall admit
+rate 49.7%. The true probabilities reach ROC-AUC 0.879 against the outcomes on the test split,
+which is the ceiling for any model.
+
+The weights were softened on 2026-12-03 (from a first version with ceiling 0.928) because the
+first version gave near-certain answers, such as 98% at one school and 0.2% at another for
+the same average applicant. Applicants also spread their applications more widely now.
 
 What this means: the model learns the simulator's rules, not real admissions. The rules are
 plausible and documented, and the weights live in `SimulationConfig` so they can be changed and

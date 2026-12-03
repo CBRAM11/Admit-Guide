@@ -18,10 +18,12 @@ dependencies = [
     "shap>=0.51.0",
     "joblib>=1.6.0",
     "numba>=0.61",
+    "fastapi>=0.163.2",
+    "uvicorn>=0.30",
 ]
 
 [project.scripts]
-admit-guide = "admit_guide.app:main"
+admit-guide = "admit_guide.api:main"
 
 [dependency-groups]
 dev = [

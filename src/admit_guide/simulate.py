@@ -73,19 +73,19 @@ class SimulationConfig:
     # How strongly each factor moves the log-odds of admission.
     weights: dict[str, float] = field(
         default_factory=lambda: {
-            "gre_gap": 0.8,  # per 10 GRE points above the school's typical score
-            "gpa_gap": 1.0,  # per 0.25 GPA points above the school's floor
-            "toefl_short": -1.5,  # per 5 TOEFL points below the school's minimum
-            "gpa_below_floor": -2.0,  # flat penalty when GPA is 0.3+ below the floor
-            "research_pubs": 0.45,
-            "research_months": 0.03,
-            "work_years": 0.12,  # capped at 5 years
-            "sop_strength": 0.35,  # per point above 3 on a 1-5 scale
-            "lor_strength": 0.4,
-            "undergrad_tier": 0.3,
+            "gre_gap": 0.5,  # per 10 GRE points above the school's typical score
+            "gpa_gap": 0.55,  # per 0.25 GPA points above the school's floor
+            "toefl_short": -1.0,  # per 5 TOEFL points below the school's minimum
+            "gpa_below_floor": -1.2,  # flat penalty when GPA is 0.3+ below the floor
+            "research_pubs": 0.3,
+            "research_months": 0.02,
+            "work_years": 0.08,  # capped at 5 years
+            "sop_strength": 0.25,  # per point above 3 on a 1-5 scale
+            "lor_strength": 0.3,
+            "undergrad_tier": 0.2,
         }
     )
-    hidden_noise_sd: float = 0.9  # interview, fit, timing: things the form never shows
+    hidden_noise_sd: float = 0.8  # interview, fit, timing: things the form never shows
     # Graduate programs usually admit a smaller share than the undergraduate rate Scorecard
     # reports, so targets are the undergraduate rate scaled down, then clipped.
     grad_rate_multiplier: float = 0.8
@@ -154,8 +154,8 @@ def choose_schools(
         candidates = offers.get(fld)
         if candidates is None or len(candidates) == 0:
             continue
-        aim = level + 0.1  # applicants aim slightly above their level
-        spread = 0.18
+        aim = level + 0.05  # applicants aim slightly above their level
+        spread = 0.3
         weights = np.exp(-((sel[candidates] - aim) ** 2) / (2 * spread**2)) + 1e-3
         k = min(rng.integers(cfg.min_schools, cfg.max_schools + 1), len(candidates))
         picked = rng.choice(candidates, size=k, replace=False, p=weights / weights.sum())

@@ -6,17 +6,20 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PATH="/app/.venv/bin:$PATH" \
-    ADMIT_GUIDE_DATA=/app/data/raw/university_admission_requirements.xlsx \
-    ADMIT_GUIDE_FEEDBACK=/app/var/feedback_log.txt
+    ADMIT_GUIDE_FEEDBACK=/app/var/feedback.jsonl
 
 # Install dependencies first so code changes don't invalidate this layer.
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY src ./src
-COPY data ./data
+COPY data/processed ./data/processed
+COPY models ./models
 RUN uv sync --frozen --no-dev
 
-EXPOSE 7860 8000
+EXPOSE 7860
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:7860/api/health')"
 
 CMD ["admit-guide"]

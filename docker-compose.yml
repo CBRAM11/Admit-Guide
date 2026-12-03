@@ -6,7 +6,6 @@ services:
     container_name: admit-guide-app
     ports:
       - "7860:7860"
-      - "8000:8000"
     volumes:
       - feedback:/app/var
     restart: unless-stopped
