@@ -14,6 +14,10 @@ dependencies = [
     "prometheus-client>=0.20",
     "pandera>=0.36.0",
     "scipy>=1.17.1",
+    "lightgbm>=4.7.0",
+    "shap>=0.51.0",
+    "joblib>=1.6.0",
+    "numba>=0.61",
 ]
 
 [project.scripts]
@@ -24,6 +28,13 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
     "pre-commit>=3.7",
+]
+train = [
+    "fairlearn>=0.15.0",
+    "matplotlib>=3.11.2",
+    "mlflow-skinny>=3.18.0",
+    "optuna>=5.1.0",
+    "tabulate>=0.10.0",
 ]
 
 [build-system]
